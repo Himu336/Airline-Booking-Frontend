@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_BOOKING_URL } from './apiConfig';
 
-const API_BASE_URL = 'https://airline-api-gateway.onrender.com/api/v1';
+const API_BASE_URL = API_BOOKING_URL;
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('jwt_token');

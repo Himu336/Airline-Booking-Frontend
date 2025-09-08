@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_FLIGHT_URL } from './apiConfig';
 
-const API_BASE_URL = 'https://airline-flights-service.onrender.com/api/v1';
+const API_BASE_URL = API_FLIGHT_URL;
 
 export const searchFlights = async ({ from, to, departureDate, returnDate, tripType }) => {
   try {

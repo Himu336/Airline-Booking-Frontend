@@ -4,8 +4,10 @@ import BookingForm from "../components/booking/BookingForm";
 import BookingSummary from "../components/booking/BookingSummary";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
+import { useParams } from "react-router-dom";
 
 const BookingPage = () => {
+  const { flightId } = useParams();
   const [bookingRequest, setBookingRequest] = useState(null);
 
   const handleConfirmBooking = (details) => {
@@ -26,7 +28,7 @@ const BookingPage = () => {
               exit={{ opacity: 0, x: -50 }}
               transition={{ duration: 0.5 }}
             >
-              <BookingForm onConfirm={handleConfirmBooking} flightId="2" />
+              <BookingForm onConfirm={handleConfirmBooking} flightId={flightId} />
             </motion.div>
           ) : (
             <motion.div

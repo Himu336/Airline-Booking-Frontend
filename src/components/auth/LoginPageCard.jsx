@@ -2,31 +2,43 @@ import React, { useState } from "react";
 import axios from "axios";
 import jwt_decode from "jwt-decode";
 import { useAuth } from "../../context/AuthContext";
+import { API_AUTH_URL } from "../../services/apiConfig";
 
 const LoginPageCard = ({ onSwitch }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
     try {
-      const res = await axios.post("https://airline-api-gateway.onrender.com/api/v1/user/signin", {
-        email,
-        password,
-      });
-      if (res.data.success && res.data.data) {
-        const jwtToken = res.data.data;
+      const res = await axios.post(
+        `${API_AUTH_URL}/user/signin`,
+        {
+          email,
+          password,
+        },
+        { timeout: 10000 }
+      );
+      console.log("Signin response:", res?.data);
+      const jwtToken = res?.data?.data?.token ?? res?.data?.token ?? res?.data?.data;
+      if (jwtToken) {
         const user = jwt_decode(jwtToken);
         login(user, jwtToken);
       } else {
-        setError("Login failed: invalid response from server");
+        const raw = typeof res?.data === 'string' ? res.data : JSON.stringify(res?.data);
+        setError(`Login failed: invalid response ${raw}`);
       }
     } catch (err) {
       console.error("Login error:", err);
-      setError(err.response?.data?.message || "Login failed");
+      const serverMessage = err?.response?.data?.message || err?.response?.data?.error || err?.message;
+      setError(serverMessage || "Login failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -68,9 +80,10 @@ const LoginPageCard = ({ onSwitch }) => {
           />
           <button
             type="submit"
-            className="w-full py-3 bg-[#C0392B] text-white font-semibold rounded-lg hover:bg-[#A93226] transition-colors"
+            disabled={loading}
+            className={`w-full py-3 text-white font-semibold rounded-lg transition-colors ${loading ? "bg-gray-400 cursor-not-allowed" : "bg-[#C0392B] hover:bg-[#A93226]"}`}
           >
-            Sign In
+            {loading ? "Signing In..." : "Sign In"}
           </button>
         </form>
         <p className="mt-4 text-center text-gray-600">

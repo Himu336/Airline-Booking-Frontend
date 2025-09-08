@@ -1,24 +1,40 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { API_AUTH_URL } from "../../services/apiConfig";
 
 const SignupPageCard = ({ onSwitch }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
     try {
-      await axios.post("https://airline-api-gateway.onrender.com/api/v1/user/signup", {
-        email,
-        password,
-        name,
-      });
-      onSwitch(); // Switch back to login after successful signup
+      const res = await axios.post(
+        `${API_AUTH_URL}/user/signup`,
+        {
+          email,
+          password,
+          name,
+        },
+        { timeout: 10000 }
+      );
+      // Treat any 2xx as success
+      if (res?.status >= 200 && res?.status < 300) {
+        onSwitch();
+      } else {
+        const raw = typeof res?.data === 'string' ? res.data : JSON.stringify(res?.data);
+        setError(`Signup failed: unexpected response ${raw}`);
+      }
     } catch (err) {
-      setError(err.response?.data?.message || "Signup failed");
+      const serverMessage = err?.response?.data?.message || err?.response?.data?.error || err?.message;
+      setError(serverMessage || "Signup failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -68,9 +84,10 @@ const SignupPageCard = ({ onSwitch }) => {
           />
           <button
             type="submit"
-            className="w-full py-3 bg-[#C0392B] text-white font-semibold rounded-lg hover:bg-[#A93226] transition-colors"
+            disabled={loading}
+            className={`w-full py-3 text-white font-semibold rounded-lg transition-colors ${loading ? "bg-gray-400 cursor-not-allowed" : "bg-[#C0392B] hover:bg-[#A93226]"}`}
           >
-            Sign Up
+            {loading ? "Signing Up..." : "Sign Up"}
           </button>
         </form>
         <p className="mt-4 text-center text-gray-600">
